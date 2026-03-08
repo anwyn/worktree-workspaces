@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  byte-compile:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        emacs-version: ['28.2', '29.4', '30.1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: purcell/setup-emacs@master
+        with:
+          version: ${{ matrix.emacs-version }}
+      - name: Install magit
+        run: |
+          emacs --batch \
+            --eval "(require 'package)" \
+            --eval "(add-to-list 'package-archives '(\"melpa\" . \"https://melpa.org/packages/\"))" \
+            --eval "(package-initialize)" \
+            --eval "(package-refresh-contents)" \
+            --eval "(package-install 'magit)"
+      - name: Byte-compile worktree-workspaces.el
+        run: |
+          emacs --batch \
+            --eval "(require 'package)" \
+            --eval "(package-initialize)" \
+            -L . \
+            -f batch-byte-compile worktree-workspaces.el
+      - name: Byte-compile agent-shell-worktree.el (warnings only)
+        # agent-shell is not on MELPA yet, so we check for byte-compiler
+        # warnings but allow failures from the missing dependency.
+        continue-on-error: true
+        run: |
+          emacs --batch \
+            --eval "(require 'package)" \
+            --eval "(package-initialize)" \
+            -L . \
+            -f batch-byte-compile agent-shell-worktree.el
+
+  checkdoc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: purcell/setup-emacs@master
+        with:
+          version: '30.1'
+      - name: Checkdoc
+        run: |
+          emacs --batch \
+            --eval "(require 'checkdoc)" \
+            --eval "(let ((files '(\"worktree-workspaces.el\" \"agent-shell-worktree.el\"))) \
+                      (dolist (f files) \
+                        (with-current-buffer (find-file-noselect f) \
+                          (checkdoc-current-buffer t))))"
