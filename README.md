@@ -5,10 +5,11 @@ first-class workspace primitives with a live dashboard.
 
 ## What it does
 
-Manages a directory of bare git clones, creates worktrees from them into
-configurable group directories, and optionally creates an Emacs workspace
-(Doom, perspective.el, or tab-bar) for each worktree. A dashboard shows all
-projects grouped by worktree location with git status at a glance.
+Manages a directory of bare git clones, creates worktrees from them
+into configurable group directories, and optionally creates an Emacs
+workspace (Doom, activities.el, perspective.el, or tab-bar) for each
+worktree. A dashboard shows all projects grouped by worktree location
+with git status at a glance.
 
 ```
 ~/.worktrees/                    Bare clones
@@ -81,7 +82,8 @@ All settings are customizable via `M-x customize-group RET worktree-workspaces`.
 ;; Workspace naming format (%p = project, %b = branch)
 (setq ww-workspace-format "%p/%b")
 
-;; Workspace backend: nil (auto-detect), doom, perspective, tab-bar, none
+;; Workspace backend: nil (auto-detect), doom, activities, 
+;;                    perspective, tab-bar, none
 (setq ww-workspace-backend nil)
 
 ;; Dashboard position: left, right, top, bottom, nil
@@ -173,6 +175,7 @@ add functionality to the dashboard or worktree lifecycle:
 - Optional: [nerd-icons](https://github.com/rainstormstudio/nerd-icons.el) for dashboard icons
 - Optional: [agent-shell](https://github.com/farra/agent-shell) for agent integration
 - Optional: [forge](https://github.com/magit/forge) for issue workflow
+- Optional: [activities.el](https://github.com/alphapapa/activities.el) for persistent workspaces
 
 ## License
 

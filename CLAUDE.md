@@ -33,13 +33,13 @@ The split is clean: `worktree-workspaces.el` has zero knowledge of agent-shell. 
 
 ### Workspace backends
 
-`ww-workspace-backend` supports: `doom`, `perspective`, `tab-bar`, `none`, or `nil` (auto-detect). The backend abstraction is in three functions: `ww--workspace-create`, `ww--workspace-switch`, `ww--workspace-kill`.
+`ww-workspace-backend` supports: `doom`, `activities`, `perspective`, `tab-bar`, `none`, or `nil` (auto-detect). The backend abstraction is in three functions: `ww--workspace-create`, `ww--workspace-switch`, `ww--workspace-kill`.
 
 ### Dependencies
 
 **worktree-workspaces.el:**
 - Hard: `magit` 4.0+, `seq`
-- Soft (fboundp guarded): nerd-icons, projectile, treemacs, Doom +workspace, perspective.el, tab-bar-mode
+- Soft (fboundp guarded): nerd-icons, projectile, treemacs, Doom +workspace, activities.el, perspective.el, tab-bar-mode
 
 **agent-shell-worktree.el:**
 - Hard: `worktree-workspaces`, `agent-shell`
@@ -54,7 +54,7 @@ Forked from `cautomaton-worktree.el` in the [forge](https://github.com/farra/for
 1. Dropped the `cautomaton-core` dependency (was unused)
 2. Renamed namespace to `ww-` / `aswt-`
 3. Split agent-shell into a separate extension file
-4. Added workspace backend abstraction (doom/perspective/tab-bar/none)
+4. Added workspace backend abstraction (doom/activities/perspective/tab-bar/none)
 5. Replaced `fboundp` inline checks with hook-based extension points
 6. Made all path defaults generic (no `~/dev/me/jmt/ref` assumptions)
 7. Added autoload cookies to entry points

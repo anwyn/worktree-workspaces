@@ -66,6 +66,10 @@
 (declare-function tab-bar-switch-to-tab "tab-bar" (name-or-index))
 (declare-function tab-bar-close-tab-by-name "tab-bar" (name))
 (declare-function tab-bar-tabs "tab-bar" (&optional frame))
+(declare-function activities-discard "activities" (activity))
+(declare-function activities-named "activities" (name))
+(declare-function activities-new "activities" (name))
+(declare-function activities-resume "activities" (activity &rest unused))
 
 ;;; ── Customization ──────────────────────────────────────────────────────
 
@@ -106,11 +110,13 @@ then tab-bar-mode.  Set explicitly to override.
 Supported values:
   nil          - auto-detect
   \\='doom        - Doom Emacs +workspace module
+  \\='activities  - activities.el
   \\='perspective - perspective.el
   \\='tab-bar     - built-in tab-bar-mode (Emacs 27+)
   \\='none        - disable workspace management"
   :type '(choice (const :tag "Auto-detect" nil)
                  (const :tag "Doom +workspace" doom)
+                 (const :tag "activities.el" activities)
                  (const :tag "perspective.el" perspective)
                  (const :tag "tab-bar-mode" tab-bar)
                  (const :tag "None" none))
@@ -227,6 +233,7 @@ Auto-detects if `ww-workspace-backend' is nil."
   (or ww-workspace-backend
       (cond
        ((fboundp '+workspace/new) 'doom)
+       ((fboundp 'activities-new) 'activities)
        ((fboundp 'persp-switch) 'perspective)
        ((fboundp 'tab-bar-new-tab) 'tab-bar)
        (t 'none))))
@@ -235,6 +242,12 @@ Auto-detects if `ww-workspace-backend' is nil."
   "Create a new workspace named NAME using the active backend."
   (pcase (ww--resolve-backend)
     ('doom (when (fboundp '+workspace/new) (+workspace/new name)))
+    ('activities (when (and (fboundp 'activities-new)
+                            (fboundp 'activities-resume)
+                            (fboundp 'activities-named))
+                   (if-let ((activity (activities-named name)))
+                       (activities-resume activity)
+                     (activities-new name))))
     ('perspective (when (fboundp 'persp-switch) (persp-switch name)))
     ('tab-bar (tab-bar-new-tab)
               (tab-bar-rename-tab name))
@@ -248,6 +261,11 @@ Auto-detects if `ww-workspace-backend' is nil."
                 (fboundp '+workspace-list-names)
                 (member name (+workspace-list-names)))
        (+workspace/switch-to name) t))
+    ('activities
+     (when (and (fboundp 'activities-resume)
+                (fboundp 'activities-named))
+       (when-let ((activity (activities-named name)))
+         (activities-resume activity) t)))
     ('perspective
      (when (and (fboundp 'persp-switch)
                 (fboundp 'perspective-names)
@@ -268,6 +286,11 @@ Auto-detects if `ww-workspace-backend' is nil."
                 (fboundp '+workspace-list-names)
                 (member name (+workspace-list-names)))
        (+workspace/kill name)))
+    ('activities
+     (when (and (fboundp 'activities-discard)
+                (fboundp 'activities-named))
+       (when-let ((activity (activities-named name)))
+         (activities-discard activity))))
     ('perspective
      (when (and (fboundp 'persp-kill)
                 (fboundp 'perspective-names)
